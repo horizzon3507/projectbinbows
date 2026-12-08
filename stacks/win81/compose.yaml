@@ -1,26 +1,22 @@
-name: win7
+name: win81
 
 services:
   windows:
     image: dockurr/windows
-    container_name: windows7
+    container_name: win81
     environment:
-      VERSION: "7u"
-      RAM_SIZE: "4G"
-      CPU_CORES: "2"
-      DISK_SIZE: "20G"
-      ADAPTER: "e1000"
+      VERSION: "8.1"
+      RAM_SIZE: "8G"
+      CPU_CORES: "6"
+      DISK_SIZE: "64G"
     devices:
       - /dev/kvm
     cap_add:
       - NET_ADMIN
     ports:
       - "127.0.0.1:8006:8006"
-      - "127.0.0.1:3389:3389/tcp"
-      - "127.0.0.1:3389:3389/udp"
     volumes:
-      - /home/gabriel/win7:/storage
-      - /home/gabriel/win7share:/data
+      - ./storage:/storage
     restart: unless-stopped
     logging:
       driver: json-file

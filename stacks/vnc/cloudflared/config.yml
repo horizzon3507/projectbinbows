@@ -1,0 +1,8 @@
+tunnel: e7c96afe-def9-4f86-b8da-921a2466c646
+credentials-file: /etc/cloudflared/creds.json
+no-autoupdate: true
+
+ingress:
+  - hostname: lindows.hory.one
+    service: http://caddy:8080
+  - service: http_status:404

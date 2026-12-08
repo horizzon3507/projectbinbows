@@ -1,0 +1,25 @@
+:8080 {
+	basic_auth {
+		net $2a$14$6r4Z2NiCPWZeoGqCQr.W0e24OHFY7Sbto9ojc31TnancXrbq68A2y
+	}
+
+	handle_path /sala/* {
+		reverse_proxy sala:3000
+	}
+
+	handle /presence* {
+		reverse_proxy sala:3000
+	}
+
+	handle /vnc* {
+		reverse_proxy sala:3000
+	}
+
+	handle /guacamole* {
+		reverse_proxy guacamole:8080
+	}
+
+	handle {
+		redir /sala/ 302
+	}
+}

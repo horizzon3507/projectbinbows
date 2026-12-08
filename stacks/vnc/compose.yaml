@@ -1,0 +1,86 @@
+name: vnc
+
+services:
+  guacd:
+    image: guacamole/guacd:1.6.0
+    restart: unless-stopped
+    networks:
+      - vnc
+      - win7
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  guacamole:
+    image: guacamole/guacamole:1.6.0
+    restart: unless-stopped
+    depends_on:
+      - guacd
+    environment:
+      GUACD_HOSTNAME: guacd
+      GUACD_PORT: "4822"
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./user-mapping.xml:/etc/guacamole/user-mapping.xml:ro
+    networks:
+      - vnc
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  sala:
+    build:
+      context: ../sala
+    image: local/sala:latest
+    restart: unless-stopped
+    networks:
+      - vnc
+      - win7
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - guacamole
+      - sala
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+    networks:
+      - vnc
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --config /etc/cloudflared/config.yml run
+    depends_on:
+      - caddy
+    volumes:
+      - ./cloudflared:/etc/cloudflared:ro
+    networks:
+      - vnc
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  vnc:
+  win7:
+    external: true
+    name: win7_default

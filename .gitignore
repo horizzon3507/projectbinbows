@@ -1,0 +1,7 @@
+dockge-data/
+
+stacks/vnc/cloudflared/creds.json
+stacks/vnc/user-mapping.xml
+
+*.log
+.DS_Store

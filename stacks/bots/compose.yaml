@@ -1,0 +1,73 @@
+name: bots
+
+x-defaults: &defaults
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  stella-db:
+    <<: *defaults
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: stella
+      POSTGRES_PASSWORD: stella
+      POSTGRES_DB: stella
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - stella-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stella -d stella"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    mem_limit: 512m
+
+  stella-migrate:
+    build:
+      context: /home/gabriel/Projects/stella
+    image: local/stella:latest
+    command: ["bun", "run", "--cwd", "/app/packages/db", "db:migrate"]
+    working_dir: /app
+    env_file: /home/gabriel/Projects/stella/apps/bot/.env
+    environment:
+      DATABASE_URL: postgresql://stella:stella@stella-db:5432/stella
+    depends_on:
+      stella-db:
+        condition: service_healthy
+    restart: "no"
+
+  stella:
+    <<: *defaults
+    build:
+      context: /home/gabriel/Projects/stella
+    image: local/stella:latest
+    env_file: /home/gabriel/Projects/stella/apps/bot/.env
+    environment:
+      DATABASE_URL: postgresql://stella:stella@stella-db:5432/stella
+    depends_on:
+      stella-db:
+        condition: service_healthy
+      stella-migrate:
+        condition: service_completed_successfully
+    mem_limit: 512m
+
+  quotify:
+    <<: *defaults
+    build:
+      context: /home/gabriel/Projects/quotify
+    image: local/quotify:latest
+    env_file: /home/gabriel/Projects/quotify/.env
+    volumes:
+      - quotify-fonts:/app/font
+    mem_limit: 512m
+
+volumes:
+  stella-pgdata:
+    name: stella_stella_pgdata
+    external: true
+  quotify-fonts:

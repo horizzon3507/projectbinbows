@@ -35,7 +35,7 @@ services:
 
   sala:
     build:
-      context: ../sala
+      context: ./sala
     image: local/sala:latest
     restart: unless-stopped
     networks:

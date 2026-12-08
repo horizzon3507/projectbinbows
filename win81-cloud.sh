@@ -18,4 +18,17 @@ cd "$(dirname "$0")/stacks/win81"
 mkdir -p storage
 docker compose up -d
 sleep 25
-docker logs --tail 25 win81
+
+echo "== status =="
+docker compose ps
+echo
+echo "== acompanhe a instalacao =="
+echo "  docker logs -f win81"
+echo
+echo "== URL do console (pode levar ~30s para aparecer) =="
+for i in $(seq 1 20); do
+  url=$(docker logs win81-cloudflared-1 2>&1 | grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' | head -1 || true)
+  [ -n "$url" ] && { echo "  $url"; exit 0; }
+  sleep 3
+done
+echo "  nao apareceu ainda - rode: docker logs win81-cloudflared-1 | grep trycloudflare"

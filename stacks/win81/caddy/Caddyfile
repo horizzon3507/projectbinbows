@@ -1,0 +1,9 @@
+:8080 {
+	basic_auth {
+		net $2a$14$6r4Z2NiCPWZeoGqCQr.W0e24OHFY7Sbto9ojc31TnancXrbq68A2y
+		hory $2a$14$UdpMD.e9fRyo79obdlH7Be68NPqTUoZfQWC6WPufE.jtiVlFkEmry
+		guest $2a$14$aHDR3YkRVPesSRM028P2kOaLhMMLbyNITsI9W0Ii0OZqKfczuBOgW
+	}
+
+	reverse_proxy windows:8006
+}

@@ -6,15 +6,13 @@ services:
     container_name: win81
     environment:
       VERSION: "8.1"
-      RAM_SIZE: "8G"
-      CPU_CORES: "6"
-      DISK_SIZE: "64G"
+      RAM_SIZE: "28G"
+      CPU_CORES: "8"
+      DISK_SIZE: "256G"
     devices:
       - /dev/kvm
     cap_add:
       - NET_ADMIN
-    ports:
-      - "127.0.0.1:8006:8006"
     volumes:
       - ./storage:/storage
     restart: unless-stopped
@@ -23,3 +21,35 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - windows
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+    networks:
+      - win81
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --url http://caddy:8080 --no-autoupdate
+    depends_on:
+      - caddy
+    networks:
+      - win81
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  win81:
